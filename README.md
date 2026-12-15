@@ -33,16 +33,16 @@ Wheels are built for CPython 3.11, 3.12, 3.13, and 3.14 on linux amd64, linux ar
 1. Set up the dev environment:
 
    ```bash
-   uv sync
-   direnv allow
+   devenv sync
    ```
 
-   If you do not use direnv, prefix the commands below with `uv run`.
+   It installs [mise](https://mise.jdx.dev/) when it is missing, then runs `mise run setup`, which installs the dependencies with uv and the prek Git hooks.
+   Where mise is installed, `mise run setup` does the same.
 
 1. Add the package and its dependencies to `packages.ini`:
 
    ```bash
-   python3 -m add_pkg PKGNAME
+   uv run python3 -m add_pkg PKGNAME
    ```
 
    `add_pkg` resolves `PKGNAME` with `uv pip compile`, then adds a `[name==version]` section for it and for each dependency.

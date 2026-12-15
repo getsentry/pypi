@@ -1,3 +1,6 @@
 *.pyc
 /.coverage
 /.tox
+.env
+mise.local.toml
+mise.local.lock

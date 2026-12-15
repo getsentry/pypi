@@ -59,6 +59,8 @@ required-imports = ["from __future__ import annotations"]
 
 [tool.coverage.run]
 plugins = ["covdefaults"]
+# copied from getsentry/devenv examples/mise/devenv, which tests it there
+omit = ["devenv/*"]
 
 [tool.coverage.report]
 fail_under = 69

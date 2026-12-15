@@ -203,7 +203,7 @@ with open('packages.ini', 'a') as f:
                 f.write(f'{k} = {v}\n')
 ```
 
-Then run `python3 -m format_ini packages.ini` to sort and format. The formatter handles ordering automatically.
+Then run `uv run python3 -m format_ini packages.ini` to sort and format. The formatter handles ordering automatically.
 
 Commit and push. Verify CI passes — all packages should either download pre-built wheels or build successfully.
 
