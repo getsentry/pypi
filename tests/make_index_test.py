@@ -3,6 +3,7 @@ from __future__ import annotations
 import io
 import json
 import os.path
+import pathlib
 import re
 import urllib.request
 import zipfile
@@ -13,7 +14,7 @@ import re_assert
 import make_index
 
 
-def make_wheel(path, metadata):
+def make_wheel(path: str | pathlib.Path, metadata: tuple[tuple[str, str], ...]) -> None:
     name, v, *_ = os.path.basename(path).split("-")
     with zipfile.ZipFile(path, "w") as zipf:
         with zipf.open(f"{name}-{v}.dist-info/METADATA", "w") as f:
@@ -23,7 +24,7 @@ def make_wheel(path, metadata):
                 f.write(f"{k}: {v}\n".encode())
 
 
-def test_make_info_empty_wheel_metadata(tmp_path):
+def test_make_info_empty_wheel_metadata(tmp_path: pathlib.Path):
     filename = str(tmp_path.joinpath("a-1-py3-none-any.whl"))
     make_wheel(filename, ())
 
@@ -37,7 +38,7 @@ def test_make_info_empty_wheel_metadata(tmp_path):
     }
 
 
-def test_make_info_full_wheel_metadata(tmp_path):
+def test_make_info_full_wheel_metadata(tmp_path: pathlib.Path):
     filename = str(tmp_path.joinpath("a-1-py3-none-any.whl"))
     make_wheel(
         filename,
@@ -65,7 +66,7 @@ def test_make_info_full_wheel_metadata(tmp_path):
     }
 
 
-def test_main_new_package(tmp_path):
+def test_main_new_package(tmp_path: pathlib.Path):
     dist = tmp_path.joinpath("dist")
     dist.mkdir()
     make_wheel(dist.joinpath("a-1-py3-none-any.whl"), ())
@@ -86,7 +87,7 @@ def test_main_new_package(tmp_path):
     assert dest.joinpath("wheels/a-1-py3-none-any.whl").exists()
 
 
-def test_main_core_metadata(tmp_path):
+def test_main_core_metadata(tmp_path: pathlib.Path):
     dist = tmp_path.joinpath("dist")
     dist.mkdir()
     make_wheel(dist.joinpath("a-1-py3-none-any.whl"), ())
@@ -116,7 +117,7 @@ def test_main_core_metadata(tmp_path):
         assert f.read() == "Name: a\nVersion: 1\n"
 
 
-def test_main_multiple_provide_same_package_first_wins(tmp_path):
+def test_main_multiple_provide_same_package_first_wins(tmp_path: pathlib.Path):
     dist = tmp_path.joinpath("dist")
     adir = dist.joinpath("a")
     adir.mkdir(parents=True)
@@ -143,7 +144,7 @@ def test_main_multiple_provide_same_package_first_wins(tmp_path):
     assert contents["requires_python"] == ">=3"
 
 
-def test_main_previous_packages_exist(tmp_path):
+def test_main_previous_packages_exist(tmp_path: pathlib.Path):
     dist = tmp_path.joinpath("dist")
     dist.mkdir()
     make_wheel(dist.joinpath("b-1-py3-none-any.whl"), ())

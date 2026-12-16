@@ -29,9 +29,9 @@ repos:
       language: system
       types: [python]
 
-    - id: mypy
-      name: mypy
-      entry: .venv/bin/mypy
+    - id: ty
+      name: ty
+      entry: .venv/bin/ty check
       language: system
-      types: [python]
-      require_serial: true
+      types_or: [python, toml]
+      pass_filenames: false

@@ -392,6 +392,7 @@ def _apt_install(packages: tuple[str, ...]) -> Generator[None]:
         ),
         env={**os.environ, "DEBIAN_FRONTEND": "noninteractive"},
         capture_output=True,
+        check=False,
     )
     if ret.returncode:
         sys.stderr.buffer.write(ret.stderr)

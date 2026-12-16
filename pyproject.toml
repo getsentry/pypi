@@ -16,12 +16,12 @@ dependencies = [
 dev = [
     "covdefaults",
     "coverage",
-    "mypy>=1.18.2",
     "prek>=0.5.10",
     "pytest",
     "re-assert",
-    "ruff",
+    "ruff==0.17.6",
     "shellcheck-py",
+    "ty==1.3.0",
 ]
 
 [tool.uv]
@@ -32,30 +32,96 @@ name = "sfw"
 url = "https://sfw.security.sentry.io/pypi/simple"
 default = true
 
-[tool.mypy]
-check_untyped_defs = true
-disallow_any_generics = true
-disallow_incomplete_defs = true
-disallow_untyped_defs = true
-no_implicit_optional = true
-scripts_are_modules = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-
-[[tool.mypy.overrides]]
-module = "tests.*"
-disallow_untyped_defs = false
-
 [tool.ruff]
 target-version = "py313"
+preview = false
+fix = false
+unsafe-fixes = false
+extend-include = [
+    "bin/upload-artifacts",
+    "docker/install-pythons",
+    "prebuild/crc32c",
+    "prebuild/librdkafka",
+    "prebuild/libxmlsec1-macos",
+    "prebuild/xmlsec-1-3-14-deps",
+    "prebuild/xmlsec-1-3-17-deps",
+]
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
-ignore = ["E501"]
+select = [
+    "F", "B", "BLE001", "PLE", "YTT",
+    "E722", "E902", "W605",
+    "ANN001", "ANN002", "ANN003", "ANN201",
+    "ASYNC100", "ASYNC105", "ASYNC2",
+    "DTZ003", "DTZ004",
+    "LOG001", "LOG002", "LOG009", "LOG014",
+    "G010", "G101", "G201", "G202",
+    "PIE794", "PIE796",
+    "SIM107", "SIM115", "SIM220", "SIM221", "SIM222", "SIM223",
+    "TC004", "TC005", "TC007", "TC010",
+    "PLW0127", "PLW0128", "PLW0129", "PLW0133", "PLW0177",
+    "PLW0245", "PLW0711", "PLW1501", "PLW1507", "PLW1508",
+    "PLW1509", "PLW1510", "PLW2101",
+    "RUF006", "RUF008", "RUF009", "RUF012", "RUF013",
+    "RUF016", "RUF017", "RUF018", "RUF020", "RUF024",
+    "RUF026", "RUF030", "RUF032", "RUF033", "RUF034",
+    "RUF040", "RUF048", "RUF049", "RUF053", "RUF060",
+    "RUF063", "RUF068", "RUF071", "RUF100", "RUF101",
+    "RUF102", "RUF103", "RUF104", "RUF200",
+    "S113", "S306", "S323", "S501", "S506", "S507",
+    "I",
+]
+ignore = [
+    "B007", "B009", "B010", "B011", "B013", "B028", "B034",
+    "B904", "B905", "B911", "B912",
+    "PLE0237", "PLE0302",
+]
+fixable = ["I"]
+
+[tool.ruff.lint.flake8-annotations]
+suppress-dummy-args = true
+suppress-none-returning = true
 
 [tool.ruff.lint.isort]
 force-single-line = true
 required-imports = ["from __future__ import annotations"]
+
+[tool.ty.environment]
+python-version = "3.13"
+
+[tool.ty.src]
+include = [
+    "**/*.py",
+    "bin/upload-artifacts",
+    "docker/install-pythons",
+    "prebuild/crc32c",
+    "prebuild/librdkafka",
+    "prebuild/libxmlsec1-macos",
+    "prebuild/xmlsec-1-3-14-deps",
+    "prebuild/xmlsec-1-3-17-deps",
+]
+
+[tool.ty.analysis]
+return-type-inference = "always"
+strict-equality-semantics = true
+strict-generic-narrowing = true
+respect-type-ignore-comments = false
+
+[tool.ty.rules]
+blanket-ignore-comment = "error"
+disjoint-cast = "error"
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-unresolved-reference = "error"
+unsound-assignment = "error"
+unsound-return = "error"
+unsound-yield = "error"
+unsupported-dynamic-base = "error"
+unused-ignore-comment = "error"
+
+[tool.ty.terminal]
+error-on-warning = true
+output-format = "concise"
 
 [tool.coverage.run]
 plugins = ["covdefaults"]

@@ -1,9 +1,15 @@
 from __future__ import annotations
 
+import pathlib
+
+import pytest
+
 import format_ini
 
 
-def test_error_incorrect_sections(capsys, tmp_path):
+def test_error_incorrect_sections(
+    capsys: pytest.CaptureFixture[str], tmp_path: pathlib.Path
+):
     ini = tmp_path.joinpath("f.ini")
     ini.write_text("[a]\n[b]\n")
 
@@ -16,7 +22,7 @@ def test_error_incorrect_sections(capsys, tmp_path):
     )
 
 
-def test_reorders(capsys, tmp_path):
+def test_reorders(capsys: pytest.CaptureFixture[str], tmp_path: pathlib.Path):
     ini = tmp_path.joinpath("f.ini")
     ini.write_text("[simplejson==3.17.2]\n[botocore==1.25.12]\n")
 
@@ -28,7 +34,7 @@ def test_reorders(capsys, tmp_path):
     assert err == f"{ini}: formatted\n"
 
 
-def test_normalizes_names(capsys, tmp_path):
+def test_normalizes_names(capsys: pytest.CaptureFixture[str], tmp_path: pathlib.Path):
     ini = tmp_path.joinpath("f.ini")
     ini.write_text("[Django==2.2.28]\n\n[aspy.yaml==1.3.0]\n")
 
@@ -40,7 +46,7 @@ def test_normalizes_names(capsys, tmp_path):
     assert err == f"{ini}: formatted\n"
 
 
-def test_groups_same_packages(tmp_path):
+def test_groups_same_packages(tmp_path: pathlib.Path):
     ini_src = """\
 [botocore==1.25.12]
 
@@ -53,7 +59,9 @@ def test_groups_same_packages(tmp_path):
     assert format_ini.main((str(ini),)) == 0
 
 
-def test_format_list_attributes(capsys, tmp_path):
+def test_format_list_attributes(
+    capsys: pytest.CaptureFixture[str], tmp_path: pathlib.Path
+):
     ini_src = """\
 [xmlsec==1.3.12]
 apt_requires = libxmlsec1-dev pkg-config
@@ -75,7 +83,9 @@ apt_requires =
     assert err == f"{ini}: formatted\n"
 
 
-def test_format_list_attributes_sorts_values(capsys, tmp_path):
+def test_format_list_attributes_sorts_values(
+    capsys: pytest.CaptureFixture[str], tmp_path: pathlib.Path
+):
     ini_src = """\
 [xmlsec==1.3.12]
 apt_requires =
@@ -99,7 +109,7 @@ apt_requires =
     assert err == f"{ini}: formatted\n"
 
 
-def test_sorts_attributes(capsys, tmp_path):
+def test_sorts_attributes(capsys: pytest.CaptureFixture[str], tmp_path: pathlib.Path):
     ini_src = """\
 [confluent-kafka==1.7.0]
 brew_requires = librdkafka
@@ -121,7 +131,7 @@ brew_requires = librdkafka
     assert err == f"{ini}: formatted\n"
 
 
-def test_removes_duplicates(capsys, tmp_path):
+def test_removes_duplicates(capsys: pytest.CaptureFixture[str], tmp_path: pathlib.Path):
     ini_src = """\
 [simplejson==3.17.2]
 [simplejson==3.17.2]
@@ -140,7 +150,9 @@ def test_removes_duplicates(capsys, tmp_path):
     assert err == f"{ini}: formatted\n"
 
 
-def test_does_not_reformat_custom_prebuild(capsys, tmp_path):
+def test_does_not_reformat_custom_prebuild(
+    capsys: pytest.CaptureFixture[str], tmp_path: pathlib.Path
+):
     ini_src = """\
 [google-crc32c==1.3.0]
 apt_requires = cmake
