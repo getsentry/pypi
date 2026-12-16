@@ -1,4 +1,4 @@
-FROM python:3.11.4-slim-bullseye
+FROM ghcr.io/getsentry/image-mirror-library-python:3.13.18-slim-trixie
 
 RUN : \
     && apt-get update \
@@ -44,11 +44,7 @@ ENV \
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
 COPY install-pythons /tmp/install-pythons
-RUN /tmp/install-pythons \
-    # the base image installs libcrypt.so.1 to /usr/local/lib/ which the
-    # linker finds before the system copy. this breaks perl (needed by dpkg)
-    # because the base image's copy lacks the XCRYPT_2.0 symbol.
-    && rm -f /usr/local/lib/libcrypt.so*
+RUN /tmp/install-pythons
 
 COPY pyproject.toml uv.lock /tmp/build/
 RUN cd /tmp/build && uv sync --frozen --no-dev --no-install-project --python-preference only-system

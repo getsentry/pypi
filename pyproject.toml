@@ -1,9 +1,9 @@
 [project]
 name = "pypi"
 version = "0.0.0"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 dependencies = [
-    "auditwheel>=5.1.2",
+    "auditwheel>=6.5.0",
     "delocate>=0.10.4",
     "dumb-pypi>=1.15.0",
     "packaging>=21.3",
@@ -47,7 +47,7 @@ module = "tests.*"
 disallow_untyped_defs = false
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]

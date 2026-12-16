@@ -39,7 +39,7 @@ VERSIONS = ("3.14.3",)  # temporarily building only new version
 
 ### `docker/Dockerfile`
 
-In the `ENV` `PATH` entry, keep only the new cpython path (the base image already provides python3.11 on PATH):
+In the `ENV` `PATH` entry, keep only the new cpython path (the base image already provides python3.13 on PATH):
 ```dockerfile
     PATH=/venv/bin:/opt/python/cp314-cp314/bin:$PATH \
 ```
