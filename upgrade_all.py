@@ -28,10 +28,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if todo:
         print(f"upgrading {', '.join(todo)}...")
         cmd = (sys.executable, "-m", "add_pkg", "--", "-r/dev/stdin")
-        subprocess.run(cmd, input="\n".join(todo).encode()).returncode
+        return subprocess.run(
+            cmd, input="\n".join(todo).encode(), check=False
+        ).returncode
     else:
         print("up to date!")
-    return 0
+        return 0
 
 
 if __name__ == "__main__":

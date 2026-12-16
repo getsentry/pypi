@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import email.message
 import hashlib
 import io
 import json
 import os
+import pathlib
 import shutil
 import subprocess
 import tarfile
@@ -30,12 +32,12 @@ from build import Package
         ("scripts/unrelated", False),
     ),
 )
-def test_data_scripts_re(s, matched):
+def test_data_scripts_re(s: str, matched: bool):
     assert bool(build.DATA_SCRIPTS.fullmatch(s)) is matched
 
 
 @pytest.mark.parametrize("ext", sorted(build.BINARY_EXTS))
-def test_all_binary_exts_start_with_dot(ext):
+def test_all_binary_exts_start_with_dot(ext: str):
     assert ext.startswith(".")
 
 
@@ -130,7 +132,7 @@ LINUX_3_8_SUPPORTED_TAGS = frozenset(
         "my_pkg-1.2.3-cp38-cp38-manylinux1_x86_64.whl",
     ),
 )
-def test_package_satisfied_by_matches(filename):
+def test_package_satisfied_by_matches(filename: str):
     package = Package.make("my-pkg==1.2.3", {})
     wheels: dict[str, list[tuple[Version, frozenset[Tag]]]] = {}
     build._add_wheel(wheels, filename)
@@ -147,7 +149,7 @@ def test_package_satisfied_by_matches(filename):
         "my_pkg-1.2.3-cp39-cp39-manylinux1_x86_64.whl",
     ),
 )
-def test_package_satisfied_by_does_not_match(filename):
+def test_package_satisfied_by_does_not_match(filename: str):
     package = Package.make("my-pkg==1.2.3", {})
     wheels: dict[str, list[tuple[Version, frozenset[Tag]]]] = {}
     build._add_wheel(wheels, filename)
@@ -182,7 +184,7 @@ def test_get_internal_wheels():
     }
 
 
-def _pypi_json(requires_python, filenames):
+def _pypi_json(requires_python: str | None, filenames: tuple[str, ...]) -> io.BytesIO:
     return io.BytesIO(
         json.dumps(
             {
@@ -233,7 +235,9 @@ def test_public_release_invalid_requires_python_is_ignored():
 
 
 def test_public_release_retries_until_visible():
-    not_found = urllib.error.HTTPError("u", 404, "Not Found", {}, None)  # type: ignore[arg-type]
+    not_found = urllib.error.HTTPError(
+        "u", 404, "Not Found", email.message.Message(), None
+    )
     resp = _pypi_json(None, ("a-1.tar.gz",))
     with (
         mock.patch.object(
@@ -270,12 +274,14 @@ def test_release_wheels_for_prefers_most_specific_tag():
 
 
 @pytest.mark.parametrize(("require_binary", "expected"), ((False, True), (True, False)))
-def test_download_require_binary_skips_purelib(tmp_path, require_binary, expected):
+def test_download_require_binary_skips_purelib(
+    tmp_path: pathlib.Path, require_binary: bool, expected: bool
+):
     python = build.Python((3, 11), frozenset())
     purelib = build.ReleaseFile("a-1-py3-none-any.whl", "u", "h")
     release = build.Release(SpecifierSet(), None, (purelib,))
 
-    def fake_fetch(release_file, dest):
+    def fake_fetch(release_file: build.ReleaseFile, dest: str) -> str:
         path = os.path.join(dest, release_file.filename)
         open(path, "wb").close()
         return path
@@ -292,7 +298,7 @@ def test_download_require_binary_skips_purelib(tmp_path, require_binary, expecte
     assert (tmp_path / "a-1-py3-none-any.whl").exists() is expected
 
 
-def test_fetch_verifies_sha256(tmp_path):
+def test_fetch_verifies_sha256(tmp_path: pathlib.Path):
     contents = b"wheel contents"
     good = build.ReleaseFile(
         "a-1-py3-none-any.whl", "u", hashlib.sha256(contents).hexdigest()
@@ -301,7 +307,8 @@ def test_fetch_verifies_sha256(tmp_path):
         urllib.request, "urlopen", return_value=io.BytesIO(contents)
     ):
         ret = build._fetch(good, str(tmp_path))
-    assert open(ret, "rb").read() == contents
+    with open(ret, "rb") as f:
+        assert f.read() == contents
 
     bad = good._replace(sha256="0" * 64)
     with mock.patch.object(
@@ -350,7 +357,7 @@ def test_docker_run_docker():
         ),
     ),
 )
-def test_expected_archs_for_wheel(filename, expected):
+def test_expected_archs_for_wheel(filename: str, expected: set[str]):
     assert build._expected_archs_for_wheel(filename) == expected
 
 
@@ -396,7 +403,7 @@ simplejson/_speedups.cpython-37m-aarch64-linux-gnu.so: ELF 64-bit LSB shared obj
         assert build._linux_get_archs("somefile.so") == {"aarch64"}
 
 
-def test_likely_binary_zip(tmp_path):
+def test_likely_binary_zip(tmp_path: pathlib.Path):
     filename = tmp_path.joinpath("a-1.zip")
     with zipfile.ZipFile(filename, "w") as zipf:
         zipf.open("a-1/src/ext.py", "w").close()
@@ -407,7 +414,7 @@ def test_likely_binary_zip(tmp_path):
     assert reason == "sdist contains files with these extensions: .c, .pyx"
 
 
-def test_likely_binary_tgz(tmp_path):
+def test_likely_binary_tgz(tmp_path: pathlib.Path):
     filename = tmp_path.joinpath("a-1.tar.gz")
     with tarfile.open(filename, "w:gz") as tarf:
         tarf.addfile(tarfile.TarInfo("a-1/src/ext.py"))
@@ -417,7 +424,7 @@ def test_likely_binary_tgz(tmp_path):
     assert reason == "sdist contains files with these extensions: .c"
 
 
-def test_likely_binary_cffi_zip(tmp_path):
+def test_likely_binary_cffi_zip(tmp_path: pathlib.Path):
     filename = tmp_path.joinpath("a-1.zip")
     with zipfile.ZipFile(filename, "w") as zipf:
         with zipf.open("a-1/setup.py", "w") as f:
@@ -434,7 +441,7 @@ def test_likely_binary_cffi_zip(tmp_path):
     assert reason == "sdist setup.py has `cffi_modules`"
 
 
-def test_likely_binary_cffi_tar(tmp_path):
+def test_likely_binary_cffi_tar(tmp_path: pathlib.Path):
     filename = tmp_path.joinpath("a-1.tar.gz")
     with tarfile.open(filename, "w:gz") as tarf:
         # similar to google-crc32c==1.1.2
@@ -453,7 +460,7 @@ def test_likely_binary_cffi_tar(tmp_path):
     assert reason == "sdist setup.py has `cffi_modules`"
 
 
-def test_likely_binary_ignores_test_files(tmp_path):
+def test_likely_binary_ignores_test_files(tmp_path: pathlib.Path):
     filename = tmp_path.joinpath("a-1.tar.gz")
     with tarfile.open(filename, "w:gz") as tarf:
         tarf.addfile(tarfile.TarInfo("a-1/test/_ext.pyd"))
@@ -463,7 +470,7 @@ def test_likely_binary_ignores_test_files(tmp_path):
     assert reason is None
 
 
-def test_likely_binary_ignore(tmp_path):
+def test_likely_binary_ignore(tmp_path: pathlib.Path):
     filename = tmp_path.joinpath("a-1.tar.gz")
     with tarfile.open(filename, "w:gz") as tarf:
         tarf.addfile(tarfile.TarInfo("a-1/foo/bar.c"))
@@ -483,7 +490,7 @@ def test_join_env_variable_present():
     assert ret == "/some/dir:/bin:/usr/bin"
 
 
-def test_prebuild_noop_without_command(tmp_path):
+def test_prebuild_noop_without_command(tmp_path: pathlib.Path):
     pkg = Package.make("a==1", {})
     env = {"SOME": "VAR"}
     with build._prebuild(pkg, str(tmp_path), env=env):
@@ -491,7 +498,9 @@ def test_prebuild_noop_without_command(tmp_path):
     assert env == {"SOME": "VAR"}
 
 
-def test_prebuild_runs_and_prefixes_path(tmp_path, capfd):
+def test_prebuild_runs_and_prefixes_path(
+    tmp_path: pathlib.Path, capfd: pytest.CaptureFixture[str]
+):
     pkg = Package.make("a==1", {"custom_prebuild": "echo arg"})
     env = {"SOME": "VAR"}
     with build._prebuild(pkg, str(tmp_path), env=env):

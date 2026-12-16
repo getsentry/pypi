@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pathlib
 import zipfile
 
 import pytest
@@ -82,7 +83,7 @@ def test_pythons_to_check_multi_platform_with_musllinux():
     assert ret == ("python3.11", "python3.12", "python3.13", "python3.14")
 
 
-def test_top_imports_record(tmp_path):
+def test_top_imports_record(tmp_path: pathlib.Path):
     whl = tmp_path.joinpath("distlib.whl")
     with zipfile.ZipFile(whl, "w") as zipf:
         with zipf.open("distlib-0.3.4.dist-info/RECORD", "w") as f:
@@ -102,7 +103,7 @@ def test_top_imports_record(tmp_path):
     assert validate._top_imports(str(whl)) == expected
 
 
-def test_requires_python_from_metadata(tmp_path):
+def test_requires_python_from_metadata(tmp_path: pathlib.Path):
     whl = tmp_path.joinpath("a-1-py3-none-any.whl")
     with zipfile.ZipFile(whl, "w") as zipf:
         zipf.writestr(
@@ -113,7 +114,7 @@ def test_requires_python_from_metadata(tmp_path):
     assert validate._requires_python(str(whl)) == SpecifierSet(">=3.13")
 
 
-def test_requires_python_missing_allows_everything(tmp_path):
+def test_requires_python_missing_allows_everything(tmp_path: pathlib.Path):
     whl = tmp_path.joinpath("a-1-py3-none-any.whl")
     with zipfile.ZipFile(whl, "w") as zipf:
         zipf.writestr("a-1.dist-info/METADATA", "Metadata-Version: 2.1\nName: a\n")

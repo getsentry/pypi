@@ -15,7 +15,18 @@ import urllib.parse
 import urllib.request
 import zipfile
 from collections.abc import Sequence
-from typing import Any
+from typing import NotRequired
+from typing import TypedDict
+
+
+class PackageInfo(TypedDict):
+    filename: str
+    hash: str
+    core_metadata: str
+    upload_timestamp: int
+    uploaded_by: str
+    requires_dist: NotRequired[list[str]]
+    requires_python: NotRequired[str]
 
 
 @functools.lru_cache(maxsize=1)
@@ -36,7 +47,7 @@ def _get_metadata_bytes(filename: str) -> bytes:
             return f.read()
 
 
-def _make_info(filename: str) -> dict[str, Any]:
+def _make_info(filename: str) -> PackageInfo:
     h, t = _commit_info()
 
     with open(filename, "rb") as f:
@@ -46,20 +57,21 @@ def _make_info(filename: str) -> dict[str, Any]:
     metadata_sha256 = hashlib.sha256(metadata_bytes).hexdigest()
     info = email.message_from_bytes(metadata_bytes)
 
-    dist_info = {
-        "requires_dist": info.get_all("requires-dist"),
-        "requires_python": info.get("requires-python"),
-    }
-
     # this is intended to be exactly the structure dumb-pypi generates
-    return {
+    ret: PackageInfo = {
         "filename": os.path.basename(filename),
         "hash": f"sha256={sha256}",
         "core_metadata": f"sha256={metadata_sha256}",
         "upload_timestamp": t,
         "uploaded_by": f"git@{h}",
-        **{k: v for k, v in dist_info.items() if v},
     }
+    requires_dist = info.get_all("requires-dist")
+    if requires_dist:
+        ret["requires_dist"] = requires_dist
+    requires_python = info.get("requires-python")
+    if requires_python:
+        ret["requires_python"] = requires_python
+    return ret
 
 
 def main(argv: Sequence[str] | None = None) -> int:
