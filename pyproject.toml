@@ -33,6 +33,8 @@ url = "https://sfw.security.sentry.io/pypi/simple"
 default = true
 
 [tool.ruff]
+# Apply excludes to the files prek passes by name, too.
+force-exclude = true
 target-version = "py313"
 preview = false
 fix = false
@@ -46,6 +48,10 @@ extend-include = [
     "prebuild/xmlsec-1-3-14-deps",
     "prebuild/xmlsec-1-3-17-deps",
 ]
+
+[tool.ruff.format]
+# Copied unchanged from getsentry/devenv examples/mise/devenv.
+exclude = ["devenv/sync.py"]
 
 [tool.ruff.lint]
 select = [
