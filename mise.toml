@@ -12,6 +12,6 @@ _.file = ".env"
 [tasks.setup]
 description = "Install dependencies and the prek Git hooks"
 run = [
-  "uv sync --frozen",
-  "uv run prek install --prepare-hooks -f",
+  "uv sync --locked",
+  "uv run --locked prek install --prepare-hooks -f",
 ]

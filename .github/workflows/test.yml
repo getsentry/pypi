@@ -24,7 +24,7 @@ jobs:
         version: 2026.12.8
         sha256: ${{ runner.os == 'macOS' && '1941b8ff0f17bbe138f724200fedfa9e58e4d91557f168c8e2f32060ff2fc66d' || runner.arch == 'ARM64' && '75b611916d658173af128abce62c8b9ed1614e1e902d65b036098db0366f6b8b' || 'c2857f0ac537563ddd883127d8f7f8278d9cce7bf3705559eb4bf19ff7116b1d' }}
         install_args: uv
-    - run: uv sync
-    - run: uv run coverage erase
-    - run: uv run coverage run -m pytest tests
-    - run: uv run coverage report
+    - run: uv sync --locked
+    - run: uv run --locked coverage erase
+    - run: uv run --locked coverage run -m pytest tests
+    - run: uv run --locked coverage report

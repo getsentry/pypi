@@ -37,7 +37,7 @@ jobs:
     - uses: getsentry/action-setup-venv@0958463ee0e02b9e8aa8f8e031afae1f84b80881 # v3.0.0
       with:
         cache-dependency-path: uv.lock
-        install-cmd: uv sync --frozen --active
+        install-cmd: uv sync --locked --active
 
     - uses: actions/cache@1bd1e32a3bdc45362d1e726936510720a7c30a57 # v4.2.0
       with:
@@ -45,7 +45,7 @@ jobs:
         key: cache-epoch-1|${{ env.pythonLocation }}|${{ hashFiles('.pre-commit-config.yaml', 'uv.lock') }}
 
     - name: Prepare prek hooks
-      run: .venv/bin/prek prepare-hooks
+      run: uv run --locked prek prepare-hooks
 
     - name: Run prek
       env:
@@ -53,4 +53,4 @@ jobs:
       run: |
         jq '.[]' --raw-output <<< "$ALL_FILES" |
           # Run prek to lint and format check files that were changed (but not deleted)
-          xargs -d '\n' .venv/bin/prek run --files
+          xargs -d '\n' uv run --locked prek run --files
