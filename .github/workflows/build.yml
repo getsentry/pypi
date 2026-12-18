@@ -23,8 +23,8 @@ jobs:
     container: ghcr.io/getsentry/pypi-manylinux-${{ matrix.arch }}-ci
     steps:
     - uses: actions/checkout@f43a0e5ff2bd294095638e18286ca9a3d1956744 # v3
-    - run: python3 -um build --pypi-url https://pypi.devinfra.sentry.io
-    - run: python3 -um validate --index-url https://pypi.devinfra.sentry.io/simple
+    - run: uv run --locked --no-dev python3 -um build --pypi-url https://pypi.devinfra.sentry.io
+    - run: uv run --locked --no-dev python3 -um validate --index-url https://pypi.devinfra.sentry.io/simple
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: dist-linux-${{ matrix.arch }}
@@ -48,10 +48,9 @@ jobs:
         echo "$PWD/pythons/cp312-cp312/bin" >> "$GITHUB_PATH"
         echo "$PWD/pythons/cp313-cp313/bin" >> "$GITHUB_PATH"
         echo "$PWD/pythons/cp314-cp314/bin" >> "$GITHUB_PATH"
-        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-    - run: uv sync --no-dev
-    - run: python3 -um build --pypi-url https://pypi.devinfra.sentry.io
-    - run: python3 -um validate --index-url https://pypi.devinfra.sentry.io/simple
+    - run: uv sync --locked --no-dev
+    - run: uv run --locked --no-dev python3 -um build --pypi-url https://pypi.devinfra.sentry.io
+    - run: uv run --locked --no-dev python3 -um validate --index-url https://pypi.devinfra.sentry.io/simple
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: dist-${{ matrix.runs-on }}
@@ -72,13 +71,13 @@ jobs:
         sha256: c2857f0ac537563ddd883127d8f7f8278d9cce7bf3705559eb4bf19ff7116b1d
         install_args: uv
         cache: false
-    - run: uv sync --no-dev
+    - run: uv sync --locked --no-dev
     - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
       with:
         path: dist
-    - run: uv run python3 -um make_index --pypi-url https://pypi.devinfra.sentry.io --dest index
+    - run: uv run --locked --no-dev python3 -um make_index --pypi-url https://pypi.devinfra.sentry.io --dest index
     - uses: google-github-actions/auth@ba79af03959ebeac9769e648f473a284504d9193 # v2.1.10
       with:
         workload_identity_provider: projects/868781662168/locations/global/workloadIdentityPools/prod-github/providers/github-oidc-pool
         service_account: gha-pypi@sac-prod-sa.iam.gserviceaccount.com
-    - run: uv run python3 -uS bin/upload-artifacts
+    - run: uv run --locked --no-dev python3 -uS bin/upload-artifacts

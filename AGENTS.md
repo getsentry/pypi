@@ -6,11 +6,11 @@ Tools that build and publish Sentry's internal PyPI index at `https://pypi.devin
 ## commands
 
 - Set up: `devenv sync`, or `mise run setup` where mise is installed. It installs the dependencies and the prek hooks. `devenv/` is a copy of getsentry/devenv `examples/mise/devenv/`, so devenv 1.40.0 and older also run `mise run setup`. Do not edit it.
-- Test: `uv run coverage run -m pytest tests && uv run coverage report`
-- Lint and format: `uv run prek run --files <changed files>`
-- Add a package: `uv run python3 -m add_pkg PKGNAME`
-- Add the newest PyPI release of every package: `uv run python3 -m upgrade_all`
-- Format `packages.ini`: `uv run python3 -m format_ini packages.ini`
+- Test: `uv run --locked coverage run -m pytest tests && uv run --locked coverage report`
+- Lint and format: `uv run --locked prek run --files <changed files>`
+- Add a package: `uv run --locked python3 -m add_pkg PKGNAME`
+- Add the newest PyPI release of every package: `uv run --locked python3 -m upgrade_all`
+- Format `packages.ini`: `uv run --locked python3 -m format_ini packages.ini`
 
 ## invariants
 

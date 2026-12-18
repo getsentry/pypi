@@ -86,12 +86,11 @@ The production workflow uses pre-built `:latest` images. During a Python upgrade
 ```yaml
     - run: |
         echo "$PWD/pythons/cp314-cp314/bin" >> "$GITHUB_PATH"
-        echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 ```
 
 **Add `--upgrade-python` flag** to both linux and macos build commands:
 ```yaml
-    - run: python3 -um build --pypi-url https://pypi.devinfra.sentry.io --upgrade-python
+    - run: uv run --locked --no-dev python3 -um build --pypi-url https://pypi.devinfra.sentry.io --upgrade-python
 ```
 
 ## Step 2: Commit and push
@@ -203,7 +202,7 @@ with open('packages.ini', 'a') as f:
                 f.write(f'{k} = {v}\n')
 ```
 
-Then run `uv run python3 -m format_ini packages.ini` to sort and format. The formatter handles ordering automatically.
+Then run `uv run --locked python3 -m format_ini packages.ini` to sort and format. The formatter handles ordering automatically.
 
 Commit and push. Verify CI passes — all packages should either download pre-built wheels or build successfully.
 

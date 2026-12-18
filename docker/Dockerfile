@@ -47,6 +47,6 @@ COPY install-pythons /tmp/install-pythons
 RUN /tmp/install-pythons
 
 COPY pyproject.toml uv.lock /tmp/build/
-RUN cd /tmp/build && uv sync --frozen --no-dev --no-install-project --python-preference only-system
+RUN cd /tmp/build && uv sync --locked --no-dev --no-install-project --python-preference only-system
 
 ENTRYPOINT ["dumb-init", "--"]
