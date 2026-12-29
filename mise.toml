@@ -4,7 +4,7 @@ min_version = "2026.12.8"
 minimum_release_age = "7d"
 
 [tools]
-uv = "0.13.13"
+uv = "0.14.0"
 
 [env]
 _.file = ".env"
